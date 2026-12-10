@@ -63,7 +63,7 @@ export function HabitCard({ habit, checkins, today, suggestions, onEdit, onDelet
           {atRisk && (
             <p className={styles.risk} title={riskHint}>
               <FiAlertTriangle aria-hidden="true" />
-              Серия под угрозой
+              {streak > 0 ? "Серия под угрозой" : "Цель недели под угрозой"}
             </p>
           )}
         </div>
