@@ -61,7 +61,11 @@ async function readLiveFeeds(now: Date, fetchImpl: typeof fetch): Promise<NewsRe
     if (result.status === "fulfilled") {
       items.push(...newestFirst(result.value).slice(0, MAX_ITEMS_PER_SOURCE));
     } else {
-      failedSources.push(NEWS_SOURCES[index].name);
+      const { name } = NEWS_SOURCES[index];
+      failedSources.push(name);
+      // The reason goes to the server log only: the client needs just the name.
+      const reason = result.reason instanceof Error ? result.reason.message : String(result.reason);
+      console.warn(`[news] feed failed: ${name}: ${reason}`);
     }
   });
 
