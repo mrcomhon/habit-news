@@ -3,6 +3,7 @@ import {
   DEFAULT_WEIGHTS,
   FRESHNESS_HALF_LIFE_HOURS,
   MAX_KEYWORDS_PER_SIGNAL,
+  MAX_SAME_IN_ROW,
   MIN_KEYWORD_LENGTH,
   NEWS_STEPS,
   WEIGHT_LIMITS,
@@ -35,6 +36,11 @@ export function HowItWorks() {
         <p>
           <code className={shared.code}>свежесть = 0.5^(часы / {FRESHNESS_HALF_LIFE_HOURS})</code>{" "}
           — за {FRESHNESS_HALF_LIFE_HOURS} ч новость теряет половину. Лента сортируется по score.
+        </p>
+        <p>
+          Потом разнообразие: подряд идут не больше {MAX_SAME_IN_ROW} новостей одной категории и
+          одного источника. Если следующая по score нарушает правило, выше встаёт лучшая из
+          подходящих, а сдвинутая новость пишет в «Почему здесь», откуда и почему её опустили.
         </p>
 
         <table className={styles.table}>

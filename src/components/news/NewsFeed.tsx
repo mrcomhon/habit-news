@@ -6,6 +6,7 @@ import { Button, IconButton } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
+import { diversifyNews } from "@/lib/adaptation/diversity";
 import { rankNews } from "@/lib/adaptation/news";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/labels";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -38,10 +39,12 @@ export function NewsFeed() {
     return counts;
   }, [ranked]);
 
+  // Score order first, then the diversity pass on exactly what is shown,
+  // so the "#" places and the shift notes match the visible list.
   const visible = useMemo(() => {
     if (filter === "saved") return rankNews(saved, weights, new Date());
-    if (filter === "all") return ranked;
-    return ranked.filter(({ item }) => item.category === filter);
+    if (filter === "all") return diversifyNews(ranked);
+    return diversifyNews(ranked.filter(({ item }) => item.category === filter));
   }, [filter, ranked, saved, weights]);
 
   const shown = visible.slice(0, limit);
@@ -134,11 +137,12 @@ export function NewsFeed() {
       )}
 
       <div className={styles.list}>
-        {shown.map(({ item, breakdown }, index) => (
+        {shown.map(({ item, breakdown, shift }, index) => (
           <NewsCard
             key={item.id}
             item={item}
             breakdown={breakdown}
+            shift={shift}
             rank={filter === "saved" ? undefined : index + 1}
             saved={savedIds.has(item.id)}
           />

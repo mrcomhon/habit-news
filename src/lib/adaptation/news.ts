@@ -17,6 +17,7 @@ import {
   DEFAULT_WEIGHTS,
   FRESHNESS_HALF_LIFE_HOURS,
   MAX_KEYWORDS_PER_SIGNAL,
+  MAX_SAME_IN_ROW,
   NEWS_STEPS,
   WEIGHT_LIMITS,
 } from "./config";
@@ -42,9 +43,20 @@ export interface ScoreBreakdown {
   keywordSum: number;
 }
 
+/** Set when the diversity rule moved a news item lower than its score place. */
+export interface DiversityShift {
+  /** Which run was full: of the same category or of the same source. */
+  rule: "category" | "source";
+  /** Place by score alone (1-based). */
+  fromRank: number;
+  /** Place after the re-ordering (1-based). */
+  toRank: number;
+}
+
 export interface RankedNews {
   item: NewsItem;
   breakdown: ScoreBreakdown;
+  shift?: DiversityShift;
 }
 
 /** How many keywords the «Почему здесь» line shows. */
@@ -190,14 +202,25 @@ function freshnessLabel(ageHours: number): string {
   return "старая";
 }
 
+/** "опущена с #2 на #4: не больше 2 подряд из одной категории" */
+export function explainShift(shift: DiversityShift, item: NewsItem): string {
+  const run =
+    shift.rule === "category"
+      ? `из категории «${categoryLabel(item.category)}»`
+      : `из источника «${item.sourceName}»`;
+  return `опущена с #${shift.fromRank} на #${shift.toRank}: подряд не больше ${MAX_SAME_IN_ROW} новостей ${run}`;
+}
+
 /**
  * The «Почему здесь» line, built from the same terms as the score:
  * "Технологии ×1.45 — вы открыли 4 такие новости · свежая, 2 ч назад".
+ * If the diversity rule moved the item down, that is said at the end.
  */
 export function explainScore(
   item: NewsItem,
   breakdown: ScoreBreakdown,
   counts: AdaptationCounts,
+  shift?: DiversityShift,
 ): string {
   const parts: string[] = [];
 
@@ -218,6 +241,7 @@ export function explainScore(
   }
 
   parts.push(`${freshnessLabel(breakdown.ageHours)}, ${formatAge(breakdown.ageHours)}`);
+  if (shift) parts.push(explainShift(shift, item));
   return parts.join(" · ");
 }
 

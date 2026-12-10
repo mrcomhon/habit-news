@@ -2,7 +2,12 @@
 
 import { FiBookmark, FiExternalLink, FiEyeOff, FiInfo } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
-import { explainScore, formatScoreFormula, type ScoreBreakdown } from "@/lib/adaptation/news";
+import {
+  explainScore,
+  formatScoreFormula,
+  type DiversityShift,
+  type ScoreBreakdown,
+} from "@/lib/adaptation/news";
 import { formatAge, hoursBetween } from "@/lib/date";
 import { categoryLabel } from "@/lib/labels";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -16,11 +21,13 @@ import styles from "./NewsCard.module.scss";
 interface NewsCardProps {
   item: NewsItem;
   breakdown: ScoreBreakdown;
+  /** Set when the diversity rule moved this card down. */
+  shift?: DiversityShift;
   rank?: number;
   saved: boolean;
 }
 
-export function NewsCard({ item, breakdown, rank, saved }: NewsCardProps) {
+export function NewsCard({ item, breakdown, shift, rank, saved }: NewsCardProps) {
   const dispatch = useAppDispatch();
   const counts = useAppSelector(selectCounts);
   const age = formatAge(hoursBetween(item.publishedAt, new Date()));
@@ -42,10 +49,11 @@ export function NewsCard({ item, breakdown, rank, saved }: NewsCardProps) {
       data-testid="news-card"
       data-news-id={item.id}
       data-category={item.category}
+      data-source={item.source}
     >
       <div className={styles.meta}>
         {rank !== undefined && (
-          <span className={styles.rank} title="Место в ленте по score">
+          <span className={styles.rank} title="Место в ленте: по score, с правилом разнообразия">
             #{rank}
           </span>
         )}
@@ -66,7 +74,7 @@ export function NewsCard({ item, breakdown, rank, saved }: NewsCardProps) {
         <summary>
           <FiInfo aria-hidden="true" className={styles.whyIcon} />
           <span>
-            <b>Почему здесь:</b> {explainScore(item, breakdown, counts)}
+            <b>Почему здесь:</b> {explainScore(item, breakdown, counts, shift)}
           </span>
         </summary>
         <p className={styles.formula}>

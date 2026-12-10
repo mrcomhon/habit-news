@@ -56,6 +56,29 @@ describe("extractKeywords", () => {
     expect(extractKeywords(title, 0)).toEqual([]);
   });
 
+  it("drops news verbs and filler words", () => {
+    expect(extractKeywords("Минфин подготовил законопроект о налогах")).toEqual([
+      "минфин",
+      "законопроект",
+      "налогах",
+    ]);
+    expect(extractKeywords("Тренер высказался о матче и пожаловался на судейство")).toEqual([
+      "тренер",
+      "матче",
+      "судейство",
+    ]);
+    expect(extractKeywords("Цены будут равно расти, заявил аналитик")).toEqual([
+      "цены",
+      "расти",
+      "аналитик",
+    ]);
+    const filler = [
+      "заявил", "рассказал", "ответил", "подготовил", "высказался", "пожаловался",
+      "назвали", "равно", "также", "может", "будет", "однако", "несколько", "лучших",
+    ];
+    expect(extractKeywords(filler.join(" "))).toEqual([]);
+  });
+
   it("returns an empty list for a title without keywords", () => {
     expect(extractKeywords("")).toEqual([]);
     expect(extractKeywords("И вот что это?")).toEqual([]);

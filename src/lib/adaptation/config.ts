@@ -34,6 +34,12 @@ export const DECAY_DIVISOR = 10;
 /** freshness = 0.5 ^ (ageHours / FRESHNESS_HALF_LIFE_HOURS) */
 export const FRESHNESS_HALF_LIFE_HOURS = 24;
 
+/**
+ * Diversity of the feed: after sorting by score, no more than this many news
+ * of one category or of one source go in a row (greedy re-ordering).
+ */
+export const MAX_SAME_IN_ROW = 2;
+
 /** Keyword extraction: words shorter than this are dropped. */
 export const MIN_KEYWORD_LENGTH = 4;
 
