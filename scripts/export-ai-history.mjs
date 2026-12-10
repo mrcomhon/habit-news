@@ -38,6 +38,8 @@ const SKIP_FIRST_REPLY = true;
 const TOOL_TEXT_LIMIT = 160;
 
 const HANDBACK = "[Subagent hand-back]";
+const COMPACT_NOTE =
+  "_[Здесь контекст сессии сжат: Claude Code заменил ранние сообщения сводкой для модели и продолжил работу. Сводка — не сообщение автора: в ней пересказ того, что уже есть выше, и настройки компьютера автора, поэтому она не включена.]_";
 const HANDBACK_NOTE = "_↩ Субагент сдал отчёт — полный текст в 02-субагенты.md._";
 
 // ---------- reading ----------
@@ -123,6 +125,10 @@ const SECRET_PATTERNS = [
   [/\b\d{8,10}:[A-Za-z0-9_-]{35}\b/g, "[токен скрыт]"],
   [/((?:token|secret|password|passwd|api[_-]?key)\s*[=:]\s*)["']?[^\s"'`,;]{8,}/gi, "$1[скрыто]"],
   [/(Bearer\s+)[A-Za-z0-9._~+/=-]{16,}/g, "$1[скрыто]"],
+  // One-time login codes (vercel login and the like).
+  [/(user_code=)[A-Z0-9-]+/g, "$1[скрыто]"],
+  // Transcript folders are named after the home path: .claude/projects/C--Users-<name>-…
+  [/(\.claude[\\/]projects[\\/])[^\\/\s"'`<>|]+/g, "$1…"],
 ];
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
@@ -138,9 +144,24 @@ export function clean(text) {
   return result;
 }
 
+const ANSI = /\x1b\[[0-9;?]*[A-Za-z]/g;
+
+/** A command the author ran with "!" and its output: as a command line and a code block. */
+function renderShell(text) {
+  return text
+    .replace(/<bash-input>([\s\S]*?)<\/bash-input>/g, (_, cmd) => `Команда в терминале: \`! ${cmd.trim()}\``)
+    .replace(
+      /<bash-stdout>([\s\S]*?)<\/bash-stdout>\s*<bash-stderr>([\s\S]*?)<\/bash-stderr>/g,
+      (_, out, err) => {
+        const body = `${out}\n${err}`.replace(ANSI, "").replace(/&gt;/g, ">").replace(/&lt;/g, "<").trim();
+        return body ? `Вывод:\n\n\`\`\`\n${body}\n\`\`\`` : "";
+      },
+    );
+}
+
 /** System reminders, command echoes and notifications are not the user's words. */
 function cleanUserText(text) {
-  const stripped = text
+  const stripped = renderShell(text)
     .replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "")
     .replace(/<local-command-[\s\S]*?<\/local-command-[a-z]+>/g, "")
     .trim();
@@ -201,6 +222,16 @@ function renderEntries(entries, { startIndex = 0, skipFirstReply = false } = {})
   };
 
   for (const entry of entries.slice(startIndex)) {
+    // When the context grows long, Claude Code replaces early messages with a summary
+    // for the model. It is not the author's message and repeats the local setup.
+    if (entry.type === "user" && entry.isCompactSummary) {
+      if (!skipping) {
+        flushTools();
+        out.push(COMPACT_NOTE);
+      }
+      continue;
+    }
+
     // A report that arrived when the assistant was idle is stored as a service message.
     if (entry.type === "user" && entry.isMeta && String(entry.message?.content ?? "").includes(HANDBACK)) {
       if (!skipping) {
