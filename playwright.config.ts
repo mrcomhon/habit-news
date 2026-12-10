@@ -30,6 +30,8 @@ export default defineConfig({
     {
       name: "screenshots",
       testMatch: /screenshots\.spec\.ts/,
+      // No animations: a frame must never be caught halfway through a transition.
+      use: { contextOptions: { reducedMotion: "reduce" } },
     },
   ],
   webServer: {
