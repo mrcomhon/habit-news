@@ -1,0 +1,33 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+  }
+
+  th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  thead th {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+}
+
+.caption {
+  margin-bottom: 4px;
+  font-weight: 600;
+  text-align: left;
+}

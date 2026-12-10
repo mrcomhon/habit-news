@@ -1,0 +1,12 @@
+// Segmented control: four chips that wrap on a very narrow column.
+.sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+// Two classes: wins over the padding of ui/Chip regardless of CSS order.
+.sections .chip {
+  padding-inline: 9px;
+}

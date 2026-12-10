@@ -1,0 +1,106 @@
+// Pieces used by every section of the «Адаптация» panel.
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.intro {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.subhead {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+// Collapsible note: «Как считается», «Правила подсказок».
+.details {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  > summary {
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-2);
+    }
+  }
+}
+
+.detailsBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 10px 10px;
+  font-size: 12.5px;
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding-left: 18px;
+  }
+}
+
+// What the last action changed: a static accent stripe (also for reduced motion)
+// plus a background flash that fades out.
+.changed {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--accent-soft);
+  pointer-events: none;
+  animation: flash 2.4s ease-out forwards;
+}
+
+@keyframes flash {
+  0%,
+  35% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}

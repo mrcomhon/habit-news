@@ -1,0 +1,114 @@
+.entry {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+}
+
+// Entries of one action stay together; a thin line starts the next action.
+.groupStart {
+  margin-top: 7px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    right: 8px;
+    left: 8px;
+    border-top: 1px solid var(--border);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.change {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.arrow {
+  flex-shrink: 0;
+}
+
+.up {
+  color: var(--up);
+}
+
+.down {
+  color: var(--down);
+}
+
+.neutral {
+  color: var(--text);
+
+  .arrow {
+    color: var(--text-muted);
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.tagAccent {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tagSuccess {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.tagDanger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.tagMuted {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.reason {
+  color: var(--text-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.more {
+  align-self: center;
+}
