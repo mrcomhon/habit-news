@@ -1,0 +1,100 @@
+// Breakpoint: below 1100px the page switches to one column with tabs.
+
+.page {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 16px 20px 32px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(330px, 1fr) minmax(400px, 1.25fr) minmax(320px, 0.95fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "habits news adaptation"
+    "calendar news adaptation";
+  gap: 16px;
+  align-items: start;
+}
+
+.habits {
+  grid-area: habits;
+  min-width: 0;
+}
+
+.calendar {
+  grid-area: calendar;
+  min-width: 0;
+}
+
+.news {
+  grid-area: news;
+  min-width: 0;
+}
+
+.adaptation {
+  grid-area: adaptation;
+  min-width: 0;
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  border-radius: var(--radius);
+}
+
+@media (max-width: 1099px) {
+  .page {
+    padding: 12px 12px 88px;
+  }
+
+  .grid {
+    display: block;
+  }
+
+  .adaptation {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .grid[data-active-tab="today"] > :not([data-tab="today"]),
+  .grid[data-active-tab="calendar"] > :not([data-tab="calendar"]),
+  .grid[data-active-tab="news"] > :not([data-tab="news"]),
+  .grid[data-active-tab="adaptation"] > :not([data-tab="adaptation"]) {
+    display: none;
+  }
+}
+
+.skeleton {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 16px 20px;
+}
+
+.skeletonBar,
+.skeletonGrid > div {
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+.skeletonBar {
+  height: 72px;
+  margin-bottom: 16px;
+}
+
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 0.95fr;
+  gap: 16px;
+
+  > div {
+    height: 60vh;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.55;
+  }
+}

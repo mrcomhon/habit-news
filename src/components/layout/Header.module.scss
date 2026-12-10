@@ -1,0 +1,82 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.date {
+  color: var(--text-muted);
+  font-size: 14px;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.greeting {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 8px;
+}
+
+.ring {
+  --size: 46px;
+
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--surface) 76%, transparent 78%),
+    conic-gradient(var(--success) var(--percent), var(--surface-2) 0);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.progressValue {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.progressLabel {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .header {
+    padding: 14px;
+  }
+
+  .greeting {
+    font-size: 19px;
+  }
+
+  .right {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
