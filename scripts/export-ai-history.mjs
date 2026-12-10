@@ -135,8 +135,12 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 /** C:\Users\<name>\, C:/Users/<name>/, /c/Users/<name>/ → ~ */
 const HOME_PATH = /(?:[A-Za-z]:[\\/]|\/[a-z]\/)Users[\\/][^\\/\s"'`<>|]+/g;
 
+/** Names of the author's private setup (other projects, messengers, diary) are not part of this work. */
+const PERSONAL = /funggame(?:\.ru)?|telegram|телеграм[а-я]*|папк[а-я]* дневника|дневник[а-я]*/gi;
+
 export function clean(text) {
   let result = String(text);
+  result = result.replace(PERSONAL, "[личное]");
   for (const re of PROJECT_PATHS) result = result.replace(re, PROJECT_NAME);
   result = result.replace(HOME_PATH, "~");
   result = result.replace(EMAIL, "[email скрыт]");
